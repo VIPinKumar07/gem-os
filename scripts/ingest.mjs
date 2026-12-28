@@ -3,7 +3,10 @@ import { createClient } from '@supabase/supabase-js';
 import { GoogleGenAI } from '@google/genai';
 import { YoutubeTranscript } from 'youtube-transcript';
 
-const parser = new Parser();
+const parser = new Parser({
+  headers: { 'User-Agent': 'Mozilla/5.0 (compatible; GEMBot/1.0)' }
+});
+
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -164,10 +167,11 @@ ${JSON.stringify(items.map(({ snippet, ...rest }) => ({ ...rest, content: snippe
 `;
 
   const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.5-flash-lite',
     contents: prompt,
     config: { responseMimeType: 'application/json' }
   });
+
 
   const { clusters = [] } = JSON.parse(response.text);
   const itemMap = new Map(items.map(a => [a.url, a]));
